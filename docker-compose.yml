@@ -1,0 +1,33 @@
+services:
+  db_industrial:
+    image: postgres:latest
+    container_name: mi_db_automatizada
+    environment:
+      POSTGRES_PASSWORD: mi_password
+      POSTGRES_DB: fabrica_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./datos_postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d fabrica_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - red_ingenieria
+
+  procesador_datos:
+    build: .
+    container_name: mi_script_python
+    depends_on:
+      db_industrial:
+        condition: service_healthy
+    environment:
+      - DB_HOST=db_industrial
+    networks:
+      - red_ingenieria
+
+networks:
+  red_ingenieria:
+    driver: bridge
